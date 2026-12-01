@@ -31,7 +31,13 @@
   app. It is not end-to-end encrypted. A denied invite looks the same whatever the cause.
 
 ## Claims we must NOT make anywhere (UI, README, video, write-ups)
-End-to-end encryption, "RAM only / no storage", "zero logs", "IP masked", "100% protected", "hardware verified", "child-safe", unmeasured latency numbers, "no algorithm" (say "no engagement-based feed").
+Do not write, say or imply any of these. Each has a true replacement.
+- **"End-to-end encrypted"**, or any claim of encryption. Messages are stored in Firestore. Say: "Only the two people can read a whisper in the app. It is not end-to-end encrypted."
+- **"Deleted"** (also "erased", "removed") for rooms, whispers or messages. Say "ends" or "clears". Ended data stays in the database until a TTL policy is set up, and TTL cleanup is not instant.
+- **"Safe for children"** and **"child-safe"**. Self-declared age can be false. Say what the app does, for example "whispers pair only people with the same self-declared age band, which is best-effort protection".
+- **"Zero logs"**, "no logs", "RAM only / no storage".
+- **"100%"** in any claim: "100% protected", "100% private", "100% safe". Nothing here is a guarantee.
+- Also banned: "IP masked", "hardware verified", unmeasured latency numbers, "no algorithm" (say "no engagement-based feed").
 Use true statements instead: "Rooms end after 24 hours", "Only your username and avatar show here", "Checked on your device before it is sent" (only when that is true).
 
 ## Content to avoid in demos and sample data
