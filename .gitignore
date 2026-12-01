@@ -2,6 +2,9 @@ node_modules
 dist
 .env
 .env.local
+# Any other .env file (.env.production, .env.development, ...) stays out of git. The example file is the only exception.
+.env.*
+!.env.example
 *.local
 firestore-debug.log
 ui-debug.log
