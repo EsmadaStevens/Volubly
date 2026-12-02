@@ -94,8 +94,10 @@ export function OpenChat({
 
   const name = nameOf(profile)
   const names = [name, session.profile.username]
+  // On wide screens: the same 24px outer margin and column border as a room's main column (see RoomPage).
+  // A room also has a side panel; the chat has none, so it takes the whole width.
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col md:max-w-3xl">
+    <div className="mx-auto flex min-h-screen max-w-md flex-col md:max-w-3xl lg:mx-6 lg:max-w-none lg:border-x lg:border-line/20">
       <WhisperHeader
         name={name}
         avatarSeed={profile?.avatarSeed ?? otherId}

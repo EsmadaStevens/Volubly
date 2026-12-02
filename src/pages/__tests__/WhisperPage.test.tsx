@@ -115,6 +115,40 @@ describe('OpenChat, while the thread is open', () => {
     expect(mocks.useWhisperMessages).toHaveBeenCalledWith('w1', true)
   })
 
+  describe('wide-screen layout of the chat', () => {
+    // The chat's outer container is the first element in the markup.
+    const outerTokens = (html: string) => {
+      const m = /^<div class="([^"]*)"/.exec(html)
+      expect(m, 'the chat container should be the first element').not.toBeNull()
+      return m![1].split(/\s+/)
+    }
+
+    it('keeps the phone and tablet layout: capped at max-w-md, then md:max-w-3xl, a flex column the height of the screen', () => {
+      const t = outerTokens(renderToStaticMarkup(chat(mine(10))))
+      for (const token of ['mx-auto', 'flex', 'min-h-screen', 'max-w-md', 'flex-col', 'md:max-w-3xl']) expect(t).toContain(token)
+    })
+
+    it('on large screens drops the cap and takes the same outer margin and column border as a room', () => {
+      const t = outerTokens(renderToStaticMarkup(chat(mine(10))))
+      for (const token of ['lg:mx-6', 'lg:max-w-none', 'lg:border-x', 'lg:border-line/20']) expect(t).toContain(token)
+    })
+
+    it('has no other large-screen class on the container, so no cap or padding sneaks back in', () => {
+      const t = outerTokens(renderToStaticMarkup(chat(mine(10))))
+      expect(t.filter((x) => x.startsWith('lg:')).sort()).toEqual(['lg:border-line/20', 'lg:border-x', 'lg:max-w-none', 'lg:mx-6'])
+    })
+
+    it('leaves the Ghost-Mode classes on the bottom area exactly as they were', () => {
+      const html = renderToStaticMarkup(chat(mine(10)))
+      const m = /<div class="(sticky bottom-0 [^"]*)"/.exec(html)
+      expect(m).not.toBeNull()
+      const cls = m![1].replace(/&amp;/g, '&').replace(/&gt;/g, '>')
+      expect(cls).toBe(
+        'sticky bottom-0 z-10 bg-night [&_details>div]:max-h-[30vh] [&_details>div]:overflow-y-auto [&_details>div]:overscroll-contain',
+      )
+    })
+  })
+
   describe('the Ghost-Mode panel stays inside its own area', () => {
     const bottomAreaClass = (html: string) => {
       const m = /<div class="(sticky bottom-0 [^"]*)"/.exec(html)
