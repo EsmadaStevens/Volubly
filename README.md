@@ -6,7 +6,12 @@ Live app: https://volubly.web.app (best on desktop Chrome with built-in AI; work
 
 Volubly is for talking about what is happening right now: rooms are tied to live events or open topics and close after 24 hours. People appear only as a username and an avatar, with no real details shared in rooms.
 
-Built solo in Lusaka, Zambia for the #BuildHybridAI hackathon. Licence: Apache-2.0.
+Built solo in Lusaka, Zambia. Entered in two hackathons:
+
+- **#BuildHybridAI**: the submitted build is on `main`.
+- **Kiroween 2026 (Resurrection)**: this branch, which adds private one-hour whisper threads.
+
+Licence: Apache-2.0.
 
 > The AI reads and flags. Code enforces the rules. People decide.
 
@@ -18,6 +23,7 @@ Built solo in Lusaka, Zambia for the #BuildHybridAI hackathon. Licence: Apache-2
 4. Open **Ghost-Mode** and read **Inference activity**: it shows where each check ran, how long it took, and why.
 5. On a phone, or without the on-device model, tick **Allow a cloud check** in Ghost-Mode to try the cloud route.
 6. Want a busy room to play with? Add `/demo` to a room's address (for example `https://volubly.web.app/#room/ROOMID/demo`) for simulated messages. They exist only on your screen: nothing is written to the database and nobody else sees them.
+7. Try a whisper: open the app in two browsers (for example Chrome and an Incognito window), sign up in both with an adult date of birth, post a message in the same room from each, then tap the other person's name and send an invite.
 
 ## What it does
 
@@ -27,6 +33,7 @@ Built solo in Lusaka, Zambia for the #BuildHybridAI hackathon. Licence: Apache-2
   - *When you read:* messages that look harmful, or contain a link, are hidden behind a card that names the category and says the guess may be wrong. One tap shows the message.
   - *Catch-up:* one tap summarises what you missed (the latest 100 messages at most). Real usernames are put back on your device after the summary returns.
   - *Delay Shield:* hold messages back for 30 to 90 seconds so a live stream isn't spoiled.
+- **Whisper threads:** tap a name in a room to invite someone to a private chat. They have 15 minutes to accept. An accepted whisper is open for one hour, then it ends. You can have up to 3 open at once, whispers only pair people in the same self-declared age group, and you can decline, cancel, end, block and unblock. A badge on the Whispers link shows waiting invites. Ghost-Mode works inside whispers as it does in rooms, and other people's messages are never sent to a cloud model.
 - Emoji, @mentions, editable profile and backgrounds, an installable PWA, and a wide-screen layout.
 
 ## Hybrid inference: where each check runs
@@ -109,15 +116,66 @@ The on-device route needs desktop Chrome with built-in AI available. The first u
 - Catch-up summaries come from a small model and can add details that weren't said.
 - Rooms close after 24 hours. Automatic clearing of old data is designed but not switched on, because it needs a billing plan.
 - Whispers end one hour after they are accepted. Ended whispers stay in the database until a TTL policy is set up.
+- Only the two people can read a whisper through the app. It is not end-to-end encrypted, and messages are stored in Firestore. Pairing by age group is best-effort because ages are self-declared.
 - Sign-in is anonymous and tied to one browser. Age bands are self-declared.
 
 ## Built with Kiro
 
-The `.kiro/` folder holds the steering files (including an honest-claims rule), the specs (for example `whisper-threads`, with requirements, design and tasks), and hooks (such as running the rules tests on save). Property-based tests cover the room and whisper security rules. The build log is in `docs/build-log.md`.
+What Kiro built:
+
+**Foundation**
+
+- Project setup: Vite, React, TypeScript, Tailwind, Vitest and fast-check.
+- The first Firestore security rules: rooms, messages, participants, rate limits and 24-hour expiry.
+- The emulator test harness and a smoke test (`npm run test:emulator`).
+- The README prerequisites and run steps.
+
+**Room rules**
+
+- The `rooms-and-expiry` spec: requirements, design and tasks for creating, expiring and joining rooms.
+- The `room-limit` spec and its rules: at most 2 live rooms per account, using 2 slot documents per account, with no Cloud Functions.
+
+**Whisper threads**
+
+- The `whisper-threads` spec: 24 requirements, a design with a rules-lookup table, and 18 tasks.
+- The security rules: invite, accept, decline, cancel and end; a 15-minute invite window and a one-hour thread; at most 3 open whispers per person; pairing by age group; blocks; a message rate limit and no links for new accounts.
+- The time model and data mapping: invite window, one-hour thread and countdown text.
+- The inbox model and slot picking: the three inbox lists, and a slot picker that never picks a busy slot.
+- Copy and errors: all whisper wording in one file, with two specific errors and one generic one.
+- Write plans with a commit that refuses writes while offline and gives up after 10 seconds, and an emulator test that runs the app's own writes against the real rules.
+- Subscriptions and clocks: one place that opens and closes every whisper listener, and a one-hour timer that re-checks after the device sleeps.
+- Additive changes to the shared chat parts, so whispers reuse the room composer and message list while rooms behave as before.
+- The screens: the inbox with its Home link, the whisper chat with its countdown, and the invite sheet opened from a name in a room.
+- Decline, cancel, end, block and unblock.
+
+**Polish and fixes**
+
+- The banned-claims list in the steering file, and the README limitation wording to match it.
+- `.gitignore` hardening: every `.env*` file except `.env.example` stays out of git.
+- A Whispers link with an invite count in the room header, announced to screen readers.
+- The Ghost-Mode panel in the whisper chat scrolls inside its own box.
+- The whisper chat uses the full width on desktop, like a room.
+
+**Tests**
+
+- 278 emulator tests for the security rules (12 files): the smoke test, the room limit and the whisper rules.
+- 349 unit tests for the whisper client (31 files). The repo has 594 unit tests in total.
+- 33 fast-check property checks: 6 run against the emulator rules, 3 check a model of the rules, and 24 are in unit tests.
+- Mutation checks: five deliberate breaks of the whisper rules and three of the subscription hook.
+- Source and wording checks: banned words in whisper wording, one place for listeners, and a layout test that reads the room's real classes.
+
+How:
+
+- **Specs** in `.kiro/specs` (requirements, design, tasks): `room-limit`, `rooms-and-expiry`, `whisper-threads`. Reviewing the Part 1 requirements before any code was written recorded six decisions; two of them changed the first draft. Reviewing the Part 2 design before building recorded six more changes, including offline writes, retries after an unclear result, test drift, sends near the one-hour mark and late timers; each was fixed in the spec before any client code was written.
+- **Steering** in `.kiro/steering`, including `safety-and-claims.md`, a list of claims Volubly must never make. Tests scan the whisper wording for them.
+- **Hook:** the security-rules tests run whenever `firestore.rules` or a rules test is saved.
+- **Tests:** property-based tests with fast-check, plus mutation checks: Kiro broke its own whisper rules five ways; four were caught, and the fifth led to two new tests. At the last runs, 278 emulator tests and 594 unit tests passed.
+
+The build log is in `docs/build-log.md`.
 
 ## Roadmap
 
-Private one-hour whisper threads, room descriptions, animated text cards as a moderated alternative to GIFs, a Report button reviewed by a person, optional account linking, reader controls for how strict hiding is, and Remote Config for a cloud kill switch.
+Room descriptions, animated text cards as a moderated alternative to GIFs, a Report button reviewed by a person, optional account linking, reader controls for how strict hiding is, and Remote Config for a cloud kill switch.
 
 ## Licence
 
