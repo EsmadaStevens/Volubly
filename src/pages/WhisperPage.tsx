@@ -115,7 +115,13 @@ export function OpenChat({
           emptyText={CHAT_EMPTY}
         />
       </main>
-      <div className="sticky bottom-0 z-10 bg-night">
+      {/*
+        Ghost-Mode's panel is long. Opened here, it would grow this sticky area to fill the screen and push the
+        messages and the composer out of view. So the panel's own box (the div inside the <details>) gets a
+        maximum height and scrolls by itself. The limit is on that div only, not on this container: the emoji
+        picker opens upward from the composer and would be cut off by a scrolling container. Rooms are not affected.
+      */}
+      <div className="sticky bottom-0 z-10 bg-night [&_details>div]:max-h-[30vh] [&_details>div]:overflow-y-auto [&_details>div]:overscroll-contain">
         {/* The composer shows its own Ghost-Mode panel on small screens. On wide screens it is hidden there, so it sits here. */}
         <div className="hidden px-3 pt-2 lg:block">
           <GhostStatus ghost={ghost} compact />

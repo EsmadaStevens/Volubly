@@ -115,6 +115,49 @@ describe('OpenChat, while the thread is open', () => {
     expect(mocks.useWhisperMessages).toHaveBeenCalledWith('w1', true)
   })
 
+  describe('the Ghost-Mode panel stays inside its own area', () => {
+    const bottomAreaClass = (html: string) => {
+      const m = /<div class="(sticky bottom-0 [^"]*)"/.exec(html)
+      expect(m, 'the sticky bottom area should be there').not.toBeNull()
+      // Static markup writes "&" and ">" in an attribute as entities. The browser reads the real characters.
+      return m![1].replace(/&amp;/g, '&').replace(/&gt;/g, '>')
+    }
+
+    it('limits the height of the panel box and lets it scroll by itself', () => {
+      const cls = bottomAreaClass(renderToStaticMarkup(chat(mine(10))))
+      expect(cls).toContain('[&_details>div]:max-h-[30vh]')
+      expect(cls).toContain('[&_details>div]:overflow-y-auto')
+      expect(cls).toContain('[&_details>div]:overscroll-contain')
+    })
+
+    it('puts no height limit or scrolling on the bottom area itself, which would cut off the emoji picker', () => {
+      const cls = bottomAreaClass(renderToStaticMarkup(chat(mine(10))))
+      // Every max-height and overflow class here must be the "[&_details>div]:" kind, never a plain one.
+      for (const token of cls.split(/\s+/)) {
+        if (/^(max-h|overflow|h-)/.test(token) || /(^|:)(max-h|overflow)/.test(token)) {
+          expect(token.startsWith('[&_details>div]:'), `unexpected plain class "${token}"`).toBe(true)
+        }
+      }
+    })
+
+    it('covers the composer, and both Ghost-Mode panels (the one in the composer and the wide-screen one)', () => {
+      const html = renderToStaticMarkup(chat(mine(10)))
+      const areaStart = html.indexOf('<div class="sticky bottom-0')
+      const area = html.slice(areaStart)
+      expect(area).toContain('aria-label="Message"') // the composer is inside the limited area
+      expect((area.match(/<details/g) ?? []).length).toBe(2) // composer panel + wide-screen compact panel
+      // and nothing else in the whole chat uses <details>, so the selector cannot reach anything else
+      expect((html.match(/<details/g) ?? []).length).toBe(2)
+    })
+
+    it('leaves the messages and the header outside the limited area', () => {
+      const html = renderToStaticMarkup(chat(mine(10)))
+      const areaStart = html.indexOf('<div class="sticky bottom-0')
+      expect(html.indexOf('hello there')).toBeLessThan(areaStart)
+      expect(html.indexOf('role="timer"')).toBeLessThan(areaStart)
+    })
+  })
+
   it('shows the same cloud-check consent line as the room composer', () => {
     expect(decode(renderToStaticMarkup(chat(mine(10))))).toContain(CONSENT_LINE)
   })
