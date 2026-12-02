@@ -4,6 +4,7 @@ import LiveDot from '../components/LiveDot'
 import MessageComposer from '../components/MessageComposer'
 import MessageList from '../components/MessageList'
 import PersonSheet from '../components/PersonSheet'
+import WhispersLink from '../components/WhispersLink'
 import { useProfiles } from '../hooks/useProfiles'
 import { useMessageGuard } from '../hooks/useMessageGuard'
 import { useMessages } from '../hooks/useMessages'
@@ -84,9 +85,17 @@ function RoomBody({
     <div className="mx-auto max-w-md lg:flex lg:max-w-none lg:gap-6 lg:px-6">
      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:border-x lg:border-line/20">
       <header className="sticky top-0 z-10 space-y-1 border-b border-line/40 bg-night px-4 py-3">
-        <a href="#" className="inline-block text-sm font-semibold text-spark">
-          Back to rooms
-        </a>
+        <div className="flex items-center justify-between gap-2">
+          <a href="#" className="inline-block text-sm font-semibold text-spark">
+            Back to rooms
+          </a>
+          {/* The link is 44px tall; -my-3 keeps this row one text line tall. Not shown in demo rooms. */}
+          {!demo && (
+            <div className="-my-3 flex">
+              <WhispersLink uid={session.uid} ageBand={session.ageBand} />
+            </div>
+          )}
+        </div>
         <h1 className="break-words text-lg font-bold leading-6 text-ink">{room.title}</h1>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full bg-plum/20 px-2.5 py-1 font-semibold text-plum">

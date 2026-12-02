@@ -72,6 +72,8 @@ export const SEND_CLOSED = 'This whisper has ended, so messages can no longer be
 export const CHAT_EMPTY = 'No messages yet. Say something to get it started.'
 export const CHAT_LOADING = 'Loading messages...'
 export const BUSY = 'Working...'
+/** Said to screen readers when the number of waiting invites goes up. Generic: no name. */
+export const NEW_INVITE_ANNOUNCE = 'You have a new whisper invite.'
 export const BTN_CLOSE = 'Close'
 export const LINK_OPEN_WHISPER = 'Open this whisper'
 export const WHISPER_TITLE = 'Whisper'
