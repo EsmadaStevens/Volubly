@@ -6,10 +6,7 @@ Live app: https://volubly.web.app (best on desktop Chrome with built-in AI; work
 
 Volubly is for talking about what is happening right now: rooms are tied to live events or open topics and close after 24 hours. People appear only as a username and an avatar, with no real details shared in rooms.
 
-Built solo in Lusaka, Zambia. Entered in two hackathons:
-
-- **#BuildHybridAI**: the submitted build is on `main`.
-- **Kiroween 2026 (Resurrection)**: this branch, which adds private one-hour whisper threads.
+Built solo in Lusaka, Zambia. This branch is the Kiroween 2026 (Resurrection) entry: it adds private one-hour whisper threads, built spec-first with Kiro.
 
 Licence: Apache-2.0.
 
