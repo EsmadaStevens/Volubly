@@ -13,7 +13,7 @@ function readDismissed(): boolean {
 /** The card itself, so it can be drawn and tested without storage. */
 export function TryItBody({ onDismiss }: { onDismiss?: () => void }) {
   return (
-    <section aria-label="Try Ghost-Mode" className="space-y-2 rounded-2xl border border-spark/40 bg-raised p-4">
+    <section aria-label="Try Volubly" className="space-y-2 rounded-2xl border border-spark/40 bg-raised p-4">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-base font-bold text-ink">Try Volubly in 30 seconds</h2>
         {onDismiss && (
