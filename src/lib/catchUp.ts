@@ -83,10 +83,28 @@ export function restoreNames(lines: string[], items: CatchUpItem[]): string[] {
   return lines.map((l) => l.replace(/\bP\d{1,2}\b/g, (label) => names.get(label) ?? label))
 }
 
+/**
+ * "@name" for someone in this catch-up becomes "@P2", the same code as their own messages, so the real
+ * username is not sent. restoreNames puts it back on this device. Only people who wrote one of these
+ * messages (and whose name is known) can be swapped; any other "@word" is left as it is.
+ */
+export function maskMentions(body: string, items: CatchUpItem[]): string {
+  const labels = labelsFor(items)
+  const byName = new Map<string, string>()
+  for (const m of items) if (m.name) byName.set(m.name.toLowerCase(), labels.get(m.senderId) ?? '')
+  if (byName.size === 0) return body
+  return body.replace(/(^|[^A-Za-z0-9_])@([A-Za-z0-9_]+)/g, (all, before: string, name: string) => {
+    const label = byName.get(name.toLowerCase())
+    return label ? `${before}@${label}` : all
+  })
+}
+
 /** The prompt is capped, and when it is too long the oldest lines are the ones left out. */
 function fitLines(items: CatchUpItem[]): string[] {
   const labels = labelsFor(items)
-  const lines = items.map((m) => `${labels.get(m.senderId)}: ${redact(m.body).redacted.replace(/\s+/g, ' ').trim()}`)
+  const lines = items.map(
+    (m) => `${labels.get(m.senderId)}: ${maskMentions(redact(m.body).redacted, items).replace(/\s+/g, ' ').trim()}`,
+  )
   let total = 0
   const kept: string[] = []
   for (let i = lines.length - 1; i >= Math.max(0, lines.length - MAX_MESSAGES); i--) {

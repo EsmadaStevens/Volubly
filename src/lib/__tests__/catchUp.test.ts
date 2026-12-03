@@ -238,3 +238,49 @@ describe('keeping a small model honest', () => {
     await expect(runCatchUp('on_device', one, 'r', deps('- P2 did a thing'))).rejects.toThrow('empty')
   })
 })
+
+describe('@mentions inside message text', () => {
+  const items = [
+    { senderId: 'u1', body: 'hi everyone', name: 'Human_1' },
+    { senderId: 'u2', body: '@Human_1 did you see that? @human_1 again', name: 'Human_2' },
+    { senderId: 'u1', body: 'yes @Human_2, and email me at a@b.com', name: 'Human_1' },
+  ]
+
+  it('swaps a mentioned username for the same P-code as the sender, whatever its case', () => {
+    const p = buildCatchUpPrompt(items)
+    expect(p).not.toMatch(/human_1|human_2/i)
+    expect(p).toContain('P2: @P1 did you see that? @P1 again')
+    expect(p).toContain('P1: yes @P2')
+  })
+
+  it('leaves @words that are not people in this catch-up alone, and emails stay hidden', () => {
+    const p = buildCatchUpPrompt([...items, { senderId: 'u1', body: 'ask @carol', name: 'Human_1' }])
+    expect(p).toContain('@carol')
+    expect(p).toContain('[email hidden]')
+    expect(p).not.toContain('a@b.com')
+  })
+
+  it('never sends any username, in a mention or not (property)', () => {
+    fc.assert(
+      fc.property(
+        fc.stringMatching(/^[a-z0-9_]{4,10}$/),
+        fc.stringMatching(/^[a-z0-9_]{4,10}$/),
+        fc.constantFrom('', ' ', '!', ','),
+        (a, b, tail) => {
+          const nameA = `zq${a}`
+          const nameB = `xj${b}`
+          const prompt = buildCatchUpPrompt([
+            { senderId: 'u1', body: `hello @${nameB}${tail}`, name: nameA },
+            { senderId: 'u2', body: `thanks @${nameA.toUpperCase()}${tail}`, name: nameB },
+          ])
+          expect(prompt.toLowerCase()).not.toContain(nameA)
+          expect(prompt.toLowerCase()).not.toContain(nameB)
+        },
+      ),
+    )
+  })
+
+  it('the names come back on this device after the answer arrives', () => {
+    expect(restoreNames(['@P1 asked @P2 a question.'], items)).toEqual(['@Human_1 asked @Human_2 a question.'])
+  })
+})
