@@ -19,7 +19,7 @@ Licence: Apache-2.0.
 3. Type `shut up, nobody asked` and press **Send**. On desktop Chrome with built-in AI, the check runs on your device and you get a review before anything is sent.
 4. Open **Ghost-Mode** and read **Inference activity**: it shows where each check ran, how long it took, and why.
 5. On a phone, or without the on-device model, tick **Allow a cloud check** in Ghost-Mode to try the cloud route.
-6. Want a busy room to play with? Add `/demo` to a room's address (for example `https://volubly.web.app/#room/ROOMID/demo`) for simulated messages. They exist only on your screen: nothing is written to the database and nobody else sees them.
+6. Want a busy room to play with? Add `/demo` to a room's address (for example `https://volubly.web.app/#room/ROOMID/demo`) for simulated messages. The simulated messages stay on your screen and nobody else sees them, but anything you type yourself is sent to the real room.
 7. Try a whisper: open the app in two browsers (for example Chrome and an Incognito window), sign up in both with an adult date of birth, post a message in the same room from each, then tap the other person's name and send an invite.
 
 ## What it does

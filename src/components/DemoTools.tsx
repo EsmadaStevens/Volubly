@@ -16,7 +16,7 @@ export default function DemoTools({
   return (
     <details className="px-3 pb-2" open>
       <summary className="min-h-[44px] cursor-pointer py-2 text-xs font-bold text-warn">
-        DEMO MODE: messages marked SIMULATED exist only on this screen ({count} now)
+        {`DEMO MODE: simulated messages stay on your screen, but anything you type yourself is sent to the real room (${count} simulated now)`}
       </summary>
       <div className="space-y-2 rounded-xl border border-warn/40 bg-surface p-3">
         <p className="text-xs text-muted">
