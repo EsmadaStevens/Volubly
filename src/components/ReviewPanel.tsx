@@ -12,8 +12,11 @@ export default function ReviewPanel({
   onRedactSend,
   onSendAnyway,
   onEdit,
+  inWhisper = false,
 }: {
   review: ReviewState
+  /** True inside a whisper, where only the other person would see the message. */
+  inWhisper?: boolean
   onRedactSend: () => void
   onSendAnyway: () => void
   onEdit: () => void
@@ -26,8 +29,8 @@ export default function ReviewPanel({
         {review.findingKinds.length > 0 && (
           <li>
             This looks like it contains{' '}
-            {review.findingKinds.map((k) => FINDING_LABEL[k as FindingKind] ?? k).join(', ')}. Everyone in the room
-            would see it.
+            {review.findingKinds.map((k) => FINDING_LABEL[k as FindingKind] ?? k).join(', ')}.{' '}
+            {inWhisper ? 'The other person in this whisper would see it.' : 'Everyone in the room would see it.'}
           </li>
         )}
         {review.verdict && <li>{VERDICT_MESSAGE[review.verdict]}</li>}

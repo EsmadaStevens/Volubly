@@ -22,4 +22,14 @@ describe('ReviewPanel', () => {
     expect(html).toContain('might come across as a threat')
     expect(html).toContain('Edit')
   })
+  it('says who would see it: everyone in a room, the other person in a whisper', () => {
+    const review = { redactedText: 'call [number hidden]', findingKinds: ['phone'], verdict: null }
+    const room = renderToStaticMarkup(<ReviewPanel review={review} onRedactSend={noop} onSendAnyway={noop} onEdit={noop} />)
+    expect(room).toContain('Everyone in the room would see it.')
+    const whisper = renderToStaticMarkup(
+      <ReviewPanel review={review} inWhisper onRedactSend={noop} onSendAnyway={noop} onEdit={noop} />,
+    )
+    expect(whisper).toContain('The other person in this whisper would see it.')
+    expect(whisper).not.toContain('Everyone in the room')
+  })
 })

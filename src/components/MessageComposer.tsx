@@ -182,6 +182,7 @@ export default function MessageComposer(props: MessageComposerProps) {
       {review && (
         <ReviewPanel
           review={review}
+          inWhisper={!!target}
           onRedactSend={() => review.redactedText !== null && void doSend(review.redactedText)}
           onSendAnyway={() => void doSend(text)}
           onEdit={() => setReview(null)}
