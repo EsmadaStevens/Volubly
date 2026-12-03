@@ -159,8 +159,8 @@ What Kiro built:
 
 **Tests**
 
-- 278 emulator tests for the security rules (12 files): the smoke test, the room limit and the whisper rules.
-- 349 unit tests for the whisper client (31 files). The repo has 594 unit tests in total.
+- 287 emulator tests for the security rules (13 files): the smoke test, the room limit, the whisper rules and the username format.
+- 349 unit tests for the whisper client (31 files). The repo has 694 unit tests in total.
 - 33 fast-check property checks: 6 run against the emulator rules, 3 check a model of the rules, and 24 are in unit tests.
 - Mutation checks: five deliberate breaks of the whisper rules and three of the subscription hook.
 - Source and wording checks: banned words in whisper wording, one place for listeners, and a layout test that reads the room's real classes.
@@ -170,9 +170,11 @@ How:
 - **Specs** in `.kiro/specs` (requirements, design, tasks): `room-limit`, `rooms-and-expiry`, `whisper-threads`. Reviewing the Part 1 requirements before any code was written recorded six decisions; two of them changed the first draft. Reviewing the Part 2 design before building recorded six more changes, including offline writes, retries after an unclear result, test drift, sends near the one-hour mark and late timers; each was fixed in the spec before any client code was written.
 - **Steering** in `.kiro/steering`, including `safety-and-claims.md`, a list of claims Volubly must never make. Tests scan the whisper wording for them.
 - **Hook:** the security-rules tests run whenever `firestore.rules` or a rules test is saved.
-- **Tests:** property-based tests with fast-check, plus mutation checks: Kiro broke its own whisper rules five ways; four were caught, and the fifth led to two new tests. At the last runs, 278 emulator tests and 594 unit tests passed.
+- **Tests:** property-based tests with fast-check, plus mutation checks: Kiro broke its own whisper rules five ways; four were caught, and the fifth led to two new tests. At the last runs, 287 emulator tests and 694 unit tests passed.
 
 The build log is in `docs/build-log.md`.
+
+Kiro also reviewed the code it did not write against the steering rules and fixed seven issues (four medium, three low) with tests: see `docs/ghost-mode-review.md` and `docs/client-review.md`.
 
 ## Roadmap
 
