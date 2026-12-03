@@ -91,3 +91,59 @@ The project has `@testing-library/react`, `jsdom`, `vitest`, `fast-check` and th
 | T13 | `src/hooks/__tests__/useProfiles.test.tsx` | A failed read is not cached as "no profile" | Fails until C-10 is fixed |
 
 I suggest T2 to T5, T7, T8, T10 and T11 first. They pass today and pin the rules. T1, T6, T9, T12 and T13 should come with their fixes.
+
+## Status after fixes (2026-12-03)
+
+The tables above are the review as first written. This section records what changed afterwards. Three findings were fixed, one commit each. The other eight are open.
+
+### Findings
+
+| ID | Status | Commit | What changed |
+|---|---|---|---|
+| C-1 | Fixed | `8726b41` | The sign-up form now says "We use your date of birth once to set up your account. We keep an age group, not the date." The refusal screen keeps its title and says only "Thanks for stopping by." Neither screen shows an age number. Test T1 (`OnboardingPage.test.tsx`) reads the visible text of both screens and fails if it contains "13"; it failed before the change. The README still says "ages 13 and over" in step 1 of the Try-it list, by decision |
+| C-2 | Fixed, with one limit | `eaa0f5a` | `firestore.rules`: creating or updating `publicProfiles` also needs `username.matches('^[A-Za-z0-9_]{3,20}$')`. Emulator tests in `tests/rules/publicProfiles.test.ts` (9 tests): a valid name passes, 3 and 20 characters pass, "ab", 21 characters, "bad name!", a name with a space and a name with a dot are refused, on create and on update. The emulator suite is now 287 tests. Limit: **reserved names (admin, moderator, ...) are still checked in the client only** (`username.ts`). The rules do not have that list. The rules change is committed but **not deployed**: the live project still has the old rule until `firebase deploy --only firestore:rules` is run |
+| C-3 | Open | none | A refused room is still reported as the 2-room limit |
+| C-4 | Open | none | "Busiest" still counts all posters. Steering and spec still disagree |
+| C-5 | Open | none | No lower message rate for new accounts |
+| C-6 | Fixed as wording only | `50c0cb2` | The demo banner now says "simulated messages stay on your screen, but anything you type yourself is sent to the real room", and the README step 6 says the same. The composer in a demo room still writes real messages. Test: `DemoTools.test.tsx` |
+| C-7 | Open | none | Service worker hardening |
+| C-8 | Open | none | Other errors still reported as "offline" |
+| C-9 | Open | none | Partial-account edge case |
+| C-10 | Open | none | Profile cache never refreshes |
+| C-11 | Open, no fix needed | none | Browser-only sign-up block |
+
+### Invariants now
+
+| # | Now | Why |
+|---|---|---|
+| 1 | PASS | C-1 fixed. Storage covered by T2, T3 and T4 |
+| 2 | PASS | Now pinned by T4 (only `account.ts` writes `ageBandLabel`) |
+| 3 | PASS | Unchanged |
+| 4 | PASS, with C-3 open | The batch is now covered by T5 (`rooms.test.ts`) |
+| 5 | PASS, with C-5 and C-8 open | Now covered by T7 (`sendMessage.test.ts`) |
+| 6 | PASS for simulated messages. Still FAIL as worded | The composer in a demo room still writes real messages. The banner and README now say so (C-6) |
+| 7 | PASS | Now covered by T8 (`listeners.test.tsx`) for `useRooms`, `useRoom`, `useMessages` and `useSession` |
+| 8 | PASS, with C-7 open | Unchanged. No test yet (T9 comes with the C-7 fix) |
+| 9 | PASS | Now covered by T10 (`appCheck.test.ts`) |
+| 10 | PASS | The rules now check the username format (C-2). Reserved names stay client-only |
+| 11 | PASS, with C-3 and C-8 open | Unchanged |
+| 12 | PASS | C-1 fixed. T11 (`clientWording.test.ts`) scans the files in this review |
+
+### Tests added
+
+| ID | Commit | File |
+|---|---|---|
+| T1 | `8726b41` | `src/pages/__tests__/OnboardingPage.test.tsx` |
+| T2 | `a12d114` | `src/pages/__tests__/OnboardingSubmit.test.tsx` |
+| T3 | `a12d114` | `src/lib/__tests__/account.test.ts` |
+| T4 | `a12d114` | `src/lib/__tests__/ageBandWrites.test.ts` |
+| T5 | `a12d114` | `src/lib/__tests__/rooms.test.ts` |
+| T7 | `a12d114` | `src/lib/__tests__/sendMessage.test.ts` |
+| T8 | `a12d114` | `src/hooks/__tests__/listeners.test.tsx` |
+| T10 | `a12d114` | `src/lib/__tests__/appCheck.test.ts` |
+| T11 | `a12d114` | `src/lib/__tests__/clientWording.test.ts` |
+| T12 (part) | `eaa0f5a` | `tests/rules/publicProfiles.test.ts`. The rest of T12 (age matrix, expiry, probation links, the message batch) is still missing |
+| (extra) | `50c0cb2` | `src/components/__tests__/DemoTools.test.tsx` |
+| T6, T9, T13 | not added | They need the C-3, C-7 and C-10 fixes first |
+
+T2, T3, T4, T5, T7, T8 and T10 and T11 passed on first run, so I broke the code on purpose and each test failed: the profile payload gained a field (T3), a busy slot was offered (T5), the participant was written on every post (T7), the room listener was not returned (T8), the debug flag was set in every build (T10), the date of birth was passed to the account writer (T2), the profile update tried to write the age band (T4), and a banned phrase was added to a scanned file (T11). My first attempt for T5 removed the limit check, and the tests still passed because the code falls through to the same error, so I replaced it with the busy-slot change. Each file was restored afterwards.
