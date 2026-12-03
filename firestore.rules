@@ -384,6 +384,7 @@ service cloud.firestore {
         && request.resource.data.username is string
         && request.resource.data.username.size() >= 1
         && request.resource.data.username.size() <= 30
+        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,20}$')
         && request.resource.data.avatarSeed is string
         && request.resource.data.avatarSeed.size() >= 1;
       allow update: if isAuthed()
@@ -392,6 +393,7 @@ service cloud.firestore {
         && request.resource.data.username is string
         && request.resource.data.username.size() >= 1
         && request.resource.data.username.size() <= 30
+        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,20}$')
         && request.resource.data.avatarSeed is string
         && request.resource.data.avatarSeed.size() >= 1;
       allow delete: if false;
