@@ -83,3 +83,49 @@ Tests need your approval before I add them. The project already has `@testing-li
 | T10 | `src/components/__tests__/ReviewPanel.test.tsx` | The audience sentence is correct for a whisper | Fails until G-6 is fixed |
 
 I suggest T1 to T4, T7 (three cases) and T8 first. They pass today and pin the rules. T5, T6, T9 and T10 should come with the fixes.
+
+## Status after fixes (2026-12-03)
+
+The tables above are the review as first written. This section records what changed afterwards. Four findings were fixed, one commit each. G-3 and G-4 were looked at and left as known, not fixed, by decision.
+
+### Findings
+
+| ID | Status | Commit | What changed |
+|---|---|---|---|
+| G-1 | Fixed | `f835731` | `App.tsx` serves `/#spike` only when `import.meta.env.DEV` is true. In a production build the normal sign-in gate shows. Test T9 (`src/spike/__tests__/spikeRoute.test.tsx`) failed before the change and passes after |
+| G-2 | Fixed, with one limit | `71b305b` | New `maskMentions` in `catchUp.ts` swaps `@name` for `@P2` (same code as that person's own messages, any letter case) before the prompt is built. `restoreNames` puts the name back on the device. Limit: only people who wrote one of the messages in the batch, and whose name is known, can be swapped. An `@word` for someone else stays as written. Test T5 added to `catchUp.test.ts`, including a property test over generated usernames |
+| G-3 | Open, known | none | `my password hunter2` and `pin 4821` are still not redacted. Not fixed by decision |
+| G-4 | Open, known | none | `chooseRoute` still returns `cloud` while the device state is `unknown` and consent is saved. Not fixed by decision |
+| G-5 | Fixed | `d0958f6` | The panel now says "The cloud check box covers only your own drafts, never what you read. A catch-up asks you separately before it uses the cloud." Wording only. Tested in `GhostStatus.test.tsx` |
+| G-6 | Fixed | `3f59265` | `ReviewPanel` takes `inWhisper`. In a whisper it says "The other person in this whisper would see it." Rooms are unchanged. Tests T10 in `ReviewPanel.test.tsx` and in `MessageComposerReview.test.tsx` (through the real composer) |
+| G-7 | Open | none | The warm-up call is still not in Inference activity |
+| G-8 | Open | none | No separate prompt for your own phone number |
+| G-9 | Open | none | `checkDraft` and `runCatchUp` still rely on their callers for the route, redaction and consent rules. The new tests T2, T3 and T4 pin the callers instead |
+| G-10 | Open | none | No notice at send when no check was available |
+
+### Invariants now
+
+| # | Now | Why |
+|---|---|---|
+| 1 | PASS | Unchanged. Now covered by T2 |
+| 2 | FAIL | G-3 only. The consent and redact-first flow is now covered by T3 |
+| 3 | PASS, with the G-2 limit | Tap gate now covered by T4. Labels and mentions covered by `catchUp.test.ts` |
+| 4 | FAIL | G-4 only. G-1 is fixed |
+| 5 | PASS | Unchanged |
+| 6 | FAIL (minor) | G-7 only. The spike page is no longer served in production. T7 covers send, read and catch-up on both routes |
+| 7 | PASS for banned claims and for the two inaccurate sentences | G-8 (own-number prompt) is still not built. T8 scans the Ghost-Mode files |
+| 8 | PASS | Unchanged |
+
+### Tests added
+
+| ID | Commit | File |
+|---|---|---|
+| T2 | `49ca0aa` | `src/hooks/__tests__/useMessageGuard.test.tsx` |
+| T3 | `49ca0aa` | `src/hooks/__tests__/useGhostCheck.test.tsx` |
+| T4 | `49ca0aa` | `src/components/__tests__/CatchUpBar.test.tsx` |
+| T7 | `49ca0aa` | `src/lib/__tests__/aiCalls.test.ts` (the warm-up call is not covered, see G-7) |
+| T8 | `49ca0aa` | `src/lib/__tests__/ghostWording.test.ts` |
+| T5, T9, T10 | with their fixes | see G-2, G-1 and G-6 above |
+| T1, T6 | not added | skipped by decision, with G-4 and G-3 |
+
+For T2, T3, T4 and T7 I broke the code on purpose (reader hook asks for the cloud; redaction skipped; catch-up sends without the tap; the log line for a finished check removed) and each test failed, then I restored the code.
