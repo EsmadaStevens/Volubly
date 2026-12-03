@@ -10,6 +10,10 @@ Built solo in Lusaka, Zambia. This branch is the Kiroween 2026 (Resurrection) en
 
 Licence: Apache-2.0.
 
+## Why resurrect live chat rooms?
+
+Before feeds and follower counts, a lot of us chatted in live rooms on cheap phones: you joined a conversation that was happening right now, with whoever was there. Volubly brings that back for today. Public rooms close after 24 hours, a whisper lets two people step aside for one hour, and a safety layer checks messages on your device first.
+
 > The AI reads and flags. Code enforces the rules. People decide.
 
 ## Try it in 30 seconds
@@ -24,7 +28,7 @@ Licence: Apache-2.0.
 
 ## What it does
 
-- **Live rooms** that close 24 hours after they open. You get a username and an avatar, nothing else. No phone number, no email.
+- **Live rooms** that close 24 hours after they open. Other people see only your username and avatar. No phone number, no email.
 - **Ghost-Mode (safety layer)**
   - *Before you send:* plain code hides phone numbers, emails, passwords and keys. An AI check then looks for insults, threats, hate and similar. If it finds something, you choose: send a redacted version, send anyway, or edit.
   - *When you read:* messages that look harmful, or contain a link, are hidden behind a card that names the category and says the guess may be wrong. One tap shows the message.
@@ -40,15 +44,15 @@ Plain code chooses the route for every job, using the job, the device, the conne
 | Job | On-device (Chrome built-in AI) | Cloud (Gemini via Firebase AI Logic) |
 |---|---|---|
 | Check what you send | Used when the model is ready | Only if you tick the consent box. Numbers, emails and keys are already hidden. |
-| Read incoming messages | Always | **Never** |
-| Catch-up, fewer than 40 new messages | Yes | No |
+| Read incoming messages | When the model is ready. Without it, plain-code checks only. | **Never** |
+| Catch-up, fewer than 40 new messages, model ready | Yes | No |
 | Catch-up, 40 or more, or no model on the device | Latest 40 only, when offline | Only after you tap Allow. Names become P1, P2 and so on. |
 
 A catch-up of 3 or fewer messages is not summarised (it's quicker to read). A timeout is shown as "not checked", never as "safe". On phones and browsers without the on-device model, only the plain-code checks run on what you read.
 
 ## Built with
 
-React, TypeScript, Vite and Tailwind CSS. Firebase: Authentication (anonymous), Firestore (Africa-Johannesburg), App Check (reCAPTCHA Enterprise), Firebase AI Logic, Hosting. Tests: Vitest, fast-check (property-based) and the Firebase emulator for security rules. No servers and no Cloud Functions.
+React, TypeScript, Vite and Tailwind CSS. Firebase: Authentication (anonymous), Firestore (Africa-Johannesburg), App Check (reCAPTCHA Enterprise), Firebase AI Logic, Hosting. Tests: Vitest, fast-check (property-based) and the Firebase emulator for security rules. No custom servers and no Cloud Functions.
 
 ## Run it yourself
 
