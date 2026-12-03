@@ -11,8 +11,8 @@ export default function App() {
   const hash = useHash()
   const background = useBackground()
 
-  // The AI spike stays reachable at /#spike until the real AI features replace it.
-  if (hash === '#spike') {
+  // The AI spike is for development builds only. It is not reachable in production.
+  if (import.meta.env.DEV && hash === '#spike') {
     return (
       <div className="min-h-screen bg-night">
         <AiSpike />
