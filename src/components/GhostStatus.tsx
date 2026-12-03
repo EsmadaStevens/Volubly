@@ -92,7 +92,7 @@ export default function GhostStatus({
           <p>
             Reading checks for insults, threats and similar need desktop Chrome with the built-in AI. On phones and
             other browsers only the plain-code checks run (phone numbers, emails, passwords, keys, links). The cloud
-            check, if you allow it, applies only to what you send, never to what you read.
+            check box covers only your own drafts, never what you read. A catch-up asks you separately before it uses the cloud.
           </p>
         </div>
 
