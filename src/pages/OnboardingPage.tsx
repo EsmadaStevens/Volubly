@@ -79,7 +79,7 @@ export default function OnboardingPage({
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-3 p-4">
         <h1 className="text-2xl font-semibold">We can't create an account for you right now</h1>
-        <p className="text-sm text-muted">Volubly is for people aged 13 and over. Thanks for stopping by.</p>
+        <p className="text-sm text-muted">Thanks for stopping by.</p>
       </main>
     )
   }
@@ -137,7 +137,7 @@ export default function OnboardingPage({
         </label>
 
         <p id="onboarding-help" className="text-xs text-muted">
-          Volubly is for ages 13 and over. We use your date of birth once to set up your account. We keep an age group, not the date.
+          We use your date of birth once to set up your account. We keep an age group, not the date.
         </p>
 
         {error && (
